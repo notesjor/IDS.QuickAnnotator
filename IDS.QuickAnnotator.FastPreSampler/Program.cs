@@ -45,18 +45,18 @@ namespace IDS.QuickAnnotator.FastPreSampler
 
       Parallel.ForEach(corpora, new ParallelOptions { MaxDegreeOfParallelism = 20 }, c =>
       {
-        var corpus = CorpusAdapterWriteDirect.Create(c);
-
         var queries = GenerateQueries();
         if (queries.Count == 0)
           return;
 
-        var selection = corpus.ToSelection();
+        var corpus = CorpusAdapterWriteDirect.Create(c);
+
+        var corpusSelection = corpus.ToSelection();
 
         foreach (var query in queries)
         {
-          selection = selection.CreateTemporary(query.Value);
-          var guids = selection.DocumentGuids.ToArray();
+          var querySelection = corpusSelection.CreateTemporary(query.Value);
+          var guids = querySelection.DocumentGuids.ToArray();
           if (guids.Length == 0)
             continue;
 
@@ -77,7 +77,7 @@ namespace IDS.QuickAnnotator.FastPreSampler
               _queries[query.Key].Total--;
 
               var targetFile = Path.Combine(targetDir, $"{randomGuid}.cec6");
-              var selectedDoc = selection.CreateTemporary([randomGuid]);
+              var selectedDoc = querySelection.CreateTemporary([randomGuid]);
               selectedDoc.ToCorpus().Save(targetFile, false);
             }
           }
